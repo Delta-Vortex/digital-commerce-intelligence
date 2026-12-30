@@ -1,0 +1,26 @@
+/// First-user acquisition: how the visitor first found the shop, possibly before the period.
+table DimFirstChannel
+
+	column first_channel_key
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: first_channel_key
+
+	/// From the earliest session of the user in the data.
+	column 'First-user channel'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: First-user channel
+
+	partition DimFirstChannel = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("dim_first_channel.csv", {{"first_channel_key", Int64.Type}, {"first_user_channel", type text}}),
+				    Named = Table.RenameColumns(Data, {{"first_user_channel", "First-user channel"}})
+				in
+				    Named
+

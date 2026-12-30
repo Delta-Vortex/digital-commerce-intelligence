@@ -1,0 +1,60 @@
+/// Sessions that opened a page, and how many of them have the matching event.
+table StageCoverage
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column stage_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: stage_order
+
+	column 'Page and event'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Page and event
+		sortByColumn: stage_order
+
+	column sessions_on_page
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sessions_on_page
+
+	column sessions_with_event
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sessions_with_event
+
+	column sessions_with_any_event
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sessions_with_any_event
+
+	column Page
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Page
+		sortByColumn: stage_order
+
+	partition StageCoverage = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("rpt_stage_coverage.csv", {{"date_key", Int64.Type}, {"stage_order", Int64.Type}, {"stage", type text}, {"sessions_on_page", Int64.Type}, {"sessions_with_event", Int64.Type}, {"sessions_with_any_event", Int64.Type}}),
+				    Named = Table.RenameColumns(Data, {{"stage", "Page and event"}}),
+				    WithPage = Table.AddColumn(Named, "Page", each Text.BeforeDelimiter([Page and event], " and "), type text)
+				in
+				    WithPage
+

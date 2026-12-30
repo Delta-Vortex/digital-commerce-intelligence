@@ -1,0 +1,37 @@
+/// One row per product name. Product IDs differ between shop pages and orders, so the name is the key.
+table DimProduct
+
+	column product_key
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column product_name_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: product_name_key
+
+	column Product
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Product
+
+	/// Product type, from the most frequent category. Sale, New and brand categories are not used.
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	partition DimProduct = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("dim_product.csv", {{"product_key", Int64.Type}, {"product_name_key", type text}, {"product_name", type text}, {"category", type text}}),
+				    Named = Table.RenameColumns(Data, {{"product_name", "Product"}, {"category", "Category"}})
+				in
+				    Named
+

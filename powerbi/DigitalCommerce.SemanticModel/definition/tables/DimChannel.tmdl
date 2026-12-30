@@ -1,0 +1,42 @@
+/// Session acquisition: what was recorded on the landing page.
+table DimChannel
+
+	column channel_key
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	/// Session channel from the landing page. Unknown: no source at the start, or hidden by Google.
+	column Channel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Channel
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Source
+
+	column Medium
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Medium
+
+	/// What the channel is based on.
+	column Evidence
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Evidence
+
+	partition DimChannel = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("dim_channel.csv", {{"channel_key", Int64.Type}, {"channel", type text}, {"source", type text}, {"medium", type text}, {"channel_evidence", type text}}),
+				    Named = Table.RenameColumns(Data, {{"channel", "Channel"}, {"source", "Source"}, {"medium", "Medium"}, {"channel_evidence", "Evidence"}})
+				in
+				    Named
+

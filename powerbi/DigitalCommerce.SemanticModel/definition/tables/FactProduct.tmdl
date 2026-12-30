@@ -1,0 +1,93 @@
+/// Sessions by product, added up per day, channel, device and visitor type. A session counts once for each product.
+table FactProduct
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	column device
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: device
+
+	column visitor_type
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: visitor_type
+
+	column sessions_viewed
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sessions_viewed
+
+	column sessions_added
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sessions_added
+
+	column sessions_bought
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sessions_bought
+
+	column sessions_viewed_and_bought
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sessions_viewed_and_bought
+
+	column sessions_added_and_bought
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sessions_added_and_bought
+
+	column units
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: units
+
+	column revenue
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: revenue
+
+	partition FactProduct = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("fct_product.csv", {{"date_key", Int64.Type}, {"product_key", Int64.Type}, {"channel_key", Int64.Type}, {"device", type text}, {"visitor_type", type text}, {"sessions_viewed", Int64.Type}, {"sessions_added", Int64.Type}, {"sessions_bought", Int64.Type}, {"sessions_viewed_and_bought", Int64.Type}, {"sessions_added_and_bought", Int64.Type}, {"units", Int64.Type}, {"revenue", type number}})
+				in
+				    Data
+

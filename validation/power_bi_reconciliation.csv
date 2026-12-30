@@ -1,0 +1,29 @@
+context,figures,matching
+All,39,39
+Attribution,36,36
+Channel,332,332
+Channel and device,979,979
+Channel and visitor type,664,664
+Continent,234,234
+Coverage,140,140
+Device,117,117
+First-user channel,234,234
+Funnel stage,17,17
+Funnel stage and channel,79,79
+Month,125,125
+Month and channel,1047,1047
+Month and device,375,375
+Products: all,7,7
+Products: category,57,57
+Products: category and channel,476,476
+Products: month,21,21
+Products: month and device,64,64
+Products: product,3070,3070
+Purchases: all,6,6
+Purchases: month,18,18
+Purchases: status,22,22
+Quality check,60,60
+Scenario,120,120
+Visitor type,78,78
+Visitor type and device,234,234
+Week,533,533

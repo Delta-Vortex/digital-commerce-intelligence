@@ -1,0 +1,47 @@
+/// Data quality checks over the whole period. Not affected by filters.
+table DataQuality
+
+	column 'No.'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: No.
+
+	column Area
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Area
+
+	column Check
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Check
+
+	column affected
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: affected
+
+	column total
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: total
+
+	column Treatment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Treatment
+
+	partition DataQuality = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("rpt_data_quality.csv", {{"check_order", Int64.Type}, {"area", type text}, {"check_name", type text}, {"affected", Int64.Type}, {"total", Int64.Type}, {"treatment", type text}}),
+				    Named = Table.RenameColumns(Data, {{"check_order", "No."}, {"area", "Area"}, {"check_name", "Check"}, {"treatment", "Treatment"}})
+				in
+				    Named
+

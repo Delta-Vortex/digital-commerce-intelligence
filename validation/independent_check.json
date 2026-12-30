@@ -1,0 +1,121 @@
+[
+ {
+  "check": "Sessions with a funnel event are the same",
+  "matching": 77317,
+  "compared": 77317,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "Last step reached in order, per session",
+  "matching": 77317,
+  "compared": 77317,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "Number of funnel events, per session",
+  "matching": 77317,
+  "compared": 77317,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "Purchase status, per event",
+  "matching": 5692,
+  "compared": 5692,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "Recorded revenue",
+  "matching": 1,
+  "compared": 1,
+  "passed": true,
+  "note": "340,859.00"
+ },
+ {
+  "check": "Revenue of valid transactions",
+  "matching": 1,
+  "compared": 1,
+  "passed": true,
+  "note": "306,678.00"
+ },
+ {
+  "check": "Valid transactions",
+  "matching": 1,
+  "compared": 1,
+  "passed": true,
+  "note": "4,436.00"
+ },
+ {
+  "check": "Purchase events after expanding products",
+  "matching": 1,
+  "compared": 1,
+  "passed": true,
+  "note": "5,692.00"
+ },
+ {
+  "check": "Units",
+  "matching": 1,
+  "compared": 1,
+  "passed": true,
+  "note": "21,434.00"
+ },
+ {
+  "check": "Product revenue",
+  "matching": 1,
+  "compared": 1,
+  "passed": true,
+  "note": "340,814.00"
+ },
+ {
+  "check": "Sessions are the same",
+  "matching": 17999,
+  "compared": 17999,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "Events per session",
+  "matching": 17999,
+  "compared": 17999,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "Start date per session",
+  "matching": 17999,
+  "compared": 17999,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "Sessions that cross midnight",
+  "matching": 45,
+  "compared": 45,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "Channel per session",
+  "matching": 17999,
+  "compared": 17999,
+  "passed": true,
+  "note": ""
+ },
+ {
+  "check": "All source events are in the session table",
+  "matching": 1,
+  "compared": 1,
+  "passed": true,
+  "note": "4,295,584"
+ },
+ {
+  "check": "All users are in the session table",
+  "matching": 1,
+  "compared": 1,
+  "passed": true,
+  "note": "270,154"
+ }
+]

@@ -1,0 +1,18 @@
+/// Improvement in percentage points, chosen by the reader. Not a forecast.
+table ScenarioImprovement
+
+	column Improvement
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: Improvement
+
+	partition ScenarioImprovement = m
+		mode: import
+		source =
+				let
+				    Source = #table({"Improvement"}, List.Transform({1..10}, each {_ / 100})),
+				    Typed = Table.TransformColumnTypes(Source, {{"Improvement", type number}})
+				in
+				    Typed
+

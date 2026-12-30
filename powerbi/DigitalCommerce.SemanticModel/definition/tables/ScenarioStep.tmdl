@@ -1,0 +1,32 @@
+/// Funnel step to improve in the scenario.
+table ScenarioStep
+
+	column step_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: step_order
+
+	column Step
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Step
+		sortByColumn: step_order
+
+	partition ScenarioStep = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        {"step_order", "Step"},
+				        {
+				            {2, "Interaction to cart"},
+				            {3, "Cart to checkout"},
+				            {4, "Checkout to purchase"}
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(Source, {{"step_order", Int64.Type}, {"Step", type text}})
+				in
+				    Typed
+

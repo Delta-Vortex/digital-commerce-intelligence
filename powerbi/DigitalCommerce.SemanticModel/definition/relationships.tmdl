@@ -1,0 +1,52 @@
+relationship FactSession_DimDate
+	fromColumn: FactSession.date_key
+	toColumn: DimDate.date_key
+
+relationship FactSession_DimChannel
+	fromColumn: FactSession.channel_key
+	toColumn: DimChannel.channel_key
+
+relationship FactSession_DimFirstChannel
+	fromColumn: FactSession.first_channel_key
+	toColumn: DimFirstChannel.first_channel_key
+
+relationship FactSession_DimCountry
+	fromColumn: FactSession.country_key
+	toColumn: DimCountry.country_key
+
+relationship FactSession_DimDevice
+	fromColumn: FactSession.device
+	toColumn: DimDevice.Device
+
+relationship FactSession_DimVisitor
+	fromColumn: FactSession.visitor_type
+	toColumn: DimVisitor.'Visitor type'
+
+relationship FactProduct_DimDate
+	fromColumn: FactProduct.date_key
+	toColumn: DimDate.date_key
+
+relationship FactProduct_DimChannel
+	fromColumn: FactProduct.channel_key
+	toColumn: DimChannel.channel_key
+
+relationship FactProduct_DimProduct
+	fromColumn: FactProduct.product_key
+	toColumn: DimProduct.product_key
+
+relationship FactProduct_DimDevice
+	fromColumn: FactProduct.device
+	toColumn: DimDevice.Device
+
+relationship FactProduct_DimVisitor
+	fromColumn: FactProduct.visitor_type
+	toColumn: DimVisitor.'Visitor type'
+
+relationship FactPurchaseQuality_DimDate
+	fromColumn: FactPurchaseQuality.date_key
+	toColumn: DimDate.date_key
+
+relationship StageCoverage_DimDate
+	fromColumn: StageCoverage.date_key
+	toColumn: DimDate.date_key
+

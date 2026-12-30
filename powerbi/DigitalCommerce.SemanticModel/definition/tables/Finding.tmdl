@@ -1,0 +1,41 @@
+/// Key findings. Written for the whole period, not affected by filters.
+table Finding
+
+	column 'No.'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: No.
+
+	column 'Finding text'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Finding text
+
+	column Basis
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Basis
+
+	partition Finding = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        {"No.", "Finding text", "Basis"},
+				        {
+				            {1, "1.35% of sessions include a purchase (4,848 of 360,129). The ordered funnel rate is 1.01% from 26 November.", "Established in this data"},
+				            {2, "Revenue rose by $34,189 from November to December: $29,270 from traffic, $8,579 from conversion and -$3,660 from order size.", "Established. Splits the change, does not explain it"},
+				            {3, "January conversion fell to 0.94% from 1.59%. It also fell without Google Ads traffic, from 1.89% to 1.21%.", "Established. Cause unknown, may be seasonal"},
+				            {4, "Do not read January revenue as a sales collapse: 232 of 282 purchases from 26 January have no amount.", "Tracking gap"},
+				            {5, "Returning visitors make 27% of sessions but 67% of revenue. They buy in 3.10% of sessions, new visitors in 0.68%.", "Association, not a cause"},
+				            {6, "64% of sessions that add to the cart have no later checkout start. Page views agree: 62% fewer sessions open the checkout page than the basket page.", "Established. Checkout is fully tracked"},
+				            {7, "Google Ads brings 18% of sessions but 5% of purchasing sessions. Costs are not in the data, so profitability is unknown.", "Established. Depends on ad click IDs"},
+				            {8, "No meaningful difference between devices: desktop 1.32%, mobile 1.39%, tablet 1.30%. The same holds for continents.", "Differences fit with chance"},
+				            {9, "29% of sessions have an unknown channel, and product interactions are recorded on only 58% of product page sessions.", "Measurement problem"}
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(Source, {{"No.", Int64.Type}, {"Finding text", type text}, {"Basis", type text}})
+				in
+				    Typed
+

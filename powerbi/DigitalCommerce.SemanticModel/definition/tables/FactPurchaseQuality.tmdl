@@ -1,0 +1,80 @@
+/// Purchase events per day and status, before and after removing repeats.
+table FactPurchaseQuality
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column 'Purchase status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Purchase status
+
+	column purchase_events
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: purchase_events
+
+	column without_revenue
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: without_revenue
+
+	column possible_repeats
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: possible_repeats
+
+	column without_session
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: without_session
+
+	column revenue_sent
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: revenue_sent
+
+	column revenue_counted
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: revenue_counted
+
+	column possible_repeat_revenue
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: possible_repeat_revenue
+
+	column item_revenue_counted
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: item_revenue_counted
+
+	partition FactPurchaseQuality = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("fct_purchase_quality.csv", {{"date_key", Int64.Type}, {"purchase_status", type text}, {"purchase_events", Int64.Type}, {"without_revenue", Int64.Type}, {"possible_repeats", Int64.Type}, {"without_session", Int64.Type}, {"revenue_sent", type number}, {"revenue_counted", type number}, {"possible_repeat_revenue", type number}, {"item_revenue_counted", type number}}),
+				    Named = Table.RenameColumns(Data, {{"purchase_status", "Purchase status"}})
+				in
+				    Named
+

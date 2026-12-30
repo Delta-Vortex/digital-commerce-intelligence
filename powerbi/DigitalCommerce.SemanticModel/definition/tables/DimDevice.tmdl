@@ -1,0 +1,25 @@
+/// Device category of the session.
+table DimDevice
+
+	column Device
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Device
+
+	partition DimDevice = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        {"Device"},
+				        {
+				            {"Desktop"},
+				            {"Mobile"},
+				            {"Tablet"}
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(Source, {{"Device", type text}})
+				in
+				    Typed
+
