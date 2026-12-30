@@ -1,0 +1,60 @@
+/// Calendar days. A session belongs to the day it started (UTC).
+table DimDate
+
+	column date_key
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column Date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+	/// Monday of the week. The first and last weeks are not complete.
+	column Week
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: Week
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column is_cart_tracked
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_cart_tracked
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: month_start
+
+	/// Comparable: from 26 November, when cart tracking is in place.
+	column 'Tracking period'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tracking period
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("dim_date.csv", {{"date_key", Int64.Type}, {"date", type date}, {"week_start", type date}, {"month_start", type date}, {"is_cart_tracked", type logical}}),
+				    Named = Table.RenameColumns(Data, {{"date", "Date"}, {"week_start", "Week"}}),
+				    WithMonth = Table.AddColumn(Named, "Month", each Date.ToText([month_start], "MMM yyyy", "en-GB"), type text),
+				    WithPeriod = Table.AddColumn(WithMonth, "Tracking period", each if [is_cart_tracked] then "Comparable" else "Before cart tracking", type text)
+				in
+				    WithPeriod
+

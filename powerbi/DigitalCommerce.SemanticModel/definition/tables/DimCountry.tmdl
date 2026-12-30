@@ -1,0 +1,30 @@
+/// Country and continent of the session.
+table DimCountry
+
+	column country_key
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: country_key
+
+	column Country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Continent
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Continent
+
+	partition DimCountry = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("dim_country.csv", {{"country_key", Int64.Type}, {"country", type text}, {"continent", type text}}),
+				    Named = Table.RenameColumns(Data, {{"country", "Country"}, {"continent", "Continent"}})
+				in
+				    Named
+

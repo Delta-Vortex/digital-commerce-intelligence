@@ -1,0 +1,4 @@
+test,groups,sessions,lowest_rate,highest_rate,chi_square,p_value
+Session conversion by device,3,360129,0.013,0.01393,3.988,0.136
+Session conversion by continent,5,359313,0.01157,0.01366,2.292,0.682
+Ordered funnel conversion by device,3,271105,0.00985,0.01047,2.477,0.29

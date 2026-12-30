@@ -1,0 +1,561 @@
+/// All report measures.
+table _Measures
+
+	/// Identifiable sessions: user ID plus session ID.
+	measure Sessions = COUNTROWS ( FactSession )
+		formatString: #,0
+		displayFolder: 1 Traffic
+
+	/// Different users. Cannot be added up over days or channels.
+	measure Users = DISTINCTCOUNT ( FactSession[user_id] )
+		formatString: #,0
+		displayFolder: 1 Traffic
+
+	/// All events in the sessions.
+	measure Events = SUM ( FactSession[events] )
+		formatString: #,0
+		displayFolder: 1 Traffic
+
+	/// Share of the sessions of all channels, devices and visitor types, with the month and region filters kept.
+	measure 'Share of Sessions' = DIVIDE ( [Sessions], CALCULATE ( [Sessions], REMOVEFILTERS ( DimChannel ), REMOVEFILTERS ( DimFirstChannel ), REMOVEFILTERS ( DimVisitor ), REMOVEFILTERS ( DimDevice ) ) )
+		formatString: 0.0%
+		displayFolder: 1 Traffic
+
+	/// Sessions without a source on the landing page, or with a source hidden by Google.
+	measure 'Unknown Channel Share' = DIVIDE ( CALCULATE ( [Sessions], KEEPFILTERS ( DimChannel[Channel] = "Unknown" ) ), [Sessions] )
+		formatString: 0.0%
+		displayFolder: 1 Traffic
+
+	/// Sessions with at least one purchase event, also if earlier steps were not recorded.
+	measure 'Purchasing Sessions' = CALCULATE ( [Sessions], KEEPFILTERS ( FactSession[purchase_events] > 0 ) )
+		formatString: #,0
+		displayFolder: 2 Conversion
+
+	/// Purchasing sessions divided by all identifiable sessions. The headline conversion rate.
+	measure 'Session Conversion Rate' = DIVIDE ( [Purchasing Sessions], [Sessions] )
+		formatString: 0.00%
+		displayFolder: 2 Conversion
+
+	/// Lower end of the 95% interval (Wilson).
+	measure 'Conversion Low' =
+			VAR n = [Sessions]
+			VAR p = [Session Conversion Rate] + 0
+			VAR z = 1.959964
+			VAR middle = p + z * z / ( 2 * n )
+			VAR spread = z * SQRT ( p * ( 1 - p ) / n + z * z / ( 4 * n * n ) )
+			RETURN
+			    IF ( n > 0, ( middle - spread ) / ( 1 + z * z / n ) )
+		formatString: 0.00%
+		isHidden
+		displayFolder: 2 Conversion
+
+	/// Upper end of the 95% interval (Wilson).
+	measure 'Conversion High' =
+			VAR n = [Sessions]
+			VAR p = [Session Conversion Rate] + 0
+			VAR z = 1.959964
+			VAR middle = p + z * z / ( 2 * n )
+			VAR spread = z * SQRT ( p * ( 1 - p ) / n + z * z / ( 4 * n * n ) )
+			RETURN
+			    IF ( n > 0, ( middle + spread ) / ( 1 + z * z / n ) )
+		formatString: 0.00%
+		isHidden
+		displayFolder: 2 Conversion
+
+	/// Where the conversion rate can plausibly lie, given the number of sessions. Overlapping intervals are no evidence of a difference.
+	measure 'Conversion 95% Interval' = IF ( [Sessions] > 0, FORMAT ( [Conversion Low], "0.00%", "en-GB" ) & " to " & FORMAT ( [Conversion High], "0.00%", "en-GB" ) )
+		displayFolder: 2 Conversion
+
+	/// Purchase revenue in USD. Repeated events of one transaction count once. Purchases without an ID are included.
+	measure 'Recorded Revenue' = SUM ( FactSession[revenue] )
+		formatString: \$#,0
+		displayFolder: 3 Revenue
+
+	/// Recorded revenue divided by all sessions.
+	measure 'Revenue per Session' = DIVIDE ( [Recorded Revenue], [Sessions] )
+		formatString: \$#,0.00
+		displayFolder: 3 Revenue
+
+	/// Recorded revenue divided by different users (revenue per visitor).
+	measure 'Revenue per User' = DIVIDE ( [Recorded Revenue], [Users] )
+		formatString: \$#,0.00
+		displayFolder: 3 Revenue
+
+	/// Different transaction IDs that belong to one customer.
+	measure 'Valid Transactions' = SUM ( FactSession[valid_transactions] )
+		formatString: #,0
+		displayFolder: 3 Revenue
+
+	/// Revenue of the valid transactions.
+	measure 'Valid Transaction Revenue' = SUM ( FactSession[valid_revenue] )
+		formatString: \$#,0
+		displayFolder: 3 Revenue
+
+	/// Revenue of valid transactions divided by the number of valid transactions. Both use the same purchases.
+	measure 'Average Order Value' = DIVIDE ( [Valid Transaction Revenue], [Valid Transactions] )
+		formatString: \$#,0.00
+		displayFolder: 3 Revenue
+
+	/// Share of the revenue of all channels, devices and visitor types, with the month and region filters kept.
+	measure 'Share of Revenue' = DIVIDE ( [Recorded Revenue], CALCULATE ( [Recorded Revenue], REMOVEFILTERS ( DimChannel ), REMOVEFILTERS ( DimFirstChannel ), REMOVEFILTERS ( DimVisitor ), REMOVEFILTERS ( DimDevice ) ) )
+		formatString: 0.0%
+		displayFolder: 3 Revenue
+
+	/// Recorded revenue divided by purchasing sessions. Falls when purchases arrive without an amount.
+	measure 'Revenue per Purchasing Session' = DIVIDE ( [Recorded Revenue], [Purchasing Sessions] )
+		formatString: \$#,0.00
+		displayFolder: 3 Revenue
+
+	/// Recorded revenue of the month before.
+	measure 'Previous Month Revenue' =
+			VAR MonthBefore = EDATE ( MAX ( DimDate[month_start] ), -1 )
+			RETURN
+			    IF ( HASONEVALUE ( DimDate[Month] ), CALCULATE ( [Recorded Revenue], REMOVEFILTERS ( DimDate ), DimDate[month_start] = MonthBefore ) )
+		formatString: \$#,0
+		isHidden
+		displayFolder: 4 Change from the month before
+
+	/// Sessions of the month before.
+	measure 'Previous Month Sessions' =
+			VAR MonthBefore = EDATE ( MAX ( DimDate[month_start] ), -1 )
+			RETURN
+			    IF ( HASONEVALUE ( DimDate[Month] ), CALCULATE ( [Sessions], REMOVEFILTERS ( DimDate ), DimDate[month_start] = MonthBefore ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 4 Change from the month before
+
+	/// Purchasing sessions of the month before.
+	measure 'Previous Month Purchasing Sessions' =
+			VAR MonthBefore = EDATE ( MAX ( DimDate[month_start] ), -1 )
+			RETURN
+			    IF ( HASONEVALUE ( DimDate[Month] ), CALCULATE ( [Purchasing Sessions], REMOVEFILTERS ( DimDate ), DimDate[month_start] = MonthBefore ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 4 Change from the month before
+
+	/// Recorded revenue minus that of the month before.
+	measure 'Revenue Change' = IF ( NOT ISBLANK ( [Previous Month Revenue] ), [Recorded Revenue] - [Previous Month Revenue] )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 4 Change from the month before
+
+	/// Part of the revenue change that comes from more or fewer sessions. The three parts add up to the revenue change.
+	measure 'Change from Traffic' =
+			VAR EarlierRevenue = [Previous Month Revenue]
+			VAR CurrentRevenue = [Recorded Revenue]
+			RETURN
+			    IF (
+			        EarlierRevenue > 0 && CurrentRevenue > 0,
+			        DIVIDE ( CurrentRevenue - EarlierRevenue, LN ( DIVIDE ( CurrentRevenue, EarlierRevenue ) ) ) * LN ( DIVIDE ( [Sessions], [Previous Month Sessions] ) )
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 4 Change from the month before
+
+	/// Part of the revenue change that comes from the share of sessions with a purchase.
+	measure 'Change from Conversion' =
+			VAR EarlierRevenue = [Previous Month Revenue]
+			VAR CurrentRevenue = [Recorded Revenue]
+			RETURN
+			    IF (
+			        EarlierRevenue > 0 && CurrentRevenue > 0,
+			        DIVIDE ( CurrentRevenue - EarlierRevenue, LN ( DIVIDE ( CurrentRevenue, EarlierRevenue ) ) ) * LN ( DIVIDE ( [Session Conversion Rate], DIVIDE ( [Previous Month Purchasing Sessions], [Previous Month Sessions] ) ) )
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 4 Change from the month before
+
+	/// Part of the revenue change that comes from revenue per purchasing session. Missing amounts also lower it. Not the average order value.
+	measure 'Change from Revenue per Purchasing Session' =
+			VAR EarlierRevenue = [Previous Month Revenue]
+			VAR CurrentRevenue = [Recorded Revenue]
+			RETURN
+			    IF (
+			        EarlierRevenue > 0 && CurrentRevenue > 0,
+			        DIVIDE ( CurrentRevenue - EarlierRevenue, LN ( DIVIDE ( CurrentRevenue, EarlierRevenue ) ) ) * LN ( DIVIDE ( [Revenue per Purchasing Session], DIVIDE ( EarlierRevenue, [Previous Month Purchasing Sessions] ) ) )
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 4 Change from the month before
+
+	/// view_item events. Many come from category lists, not product pages.
+	measure 'Product Interactions' = SUM ( FactSession[product_views] )
+		formatString: #,0
+		displayFolder: 5 Engagement
+
+	/// Page views of a product page, recognised by the page title. Counted apart from view_item.
+	measure 'Product Detail Page Views' = SUM ( FactSession[product_page_views] )
+		formatString: #,0
+		displayFolder: 5 Engagement
+
+	/// add_to_cart events. Not tracked before 16 November and incomplete until 26 November.
+	measure 'Cart Additions' = SUM ( FactSession[cart_additions] )
+		formatString: #,0
+		displayFolder: 5 Engagement
+
+	/// begin_checkout events.
+	measure 'Checkout Starts' = SUM ( FactSession[checkout_starts] )
+		formatString: #,0
+		displayFolder: 5 Engagement
+
+	/// Sessions from 26 November, when cart tracking is in place.
+	measure 'Comparable Sessions' = CALCULATE ( [Sessions], KEEPFILTERS ( DimDate[is_cart_tracked] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions from 26 November with a view_item event.
+	measure 'Reached Interaction' = CALCULATE ( [Comparable Sessions], KEEPFILTERS ( FactSession[funnel_step] >= 1 ) )
+		formatString: #,0
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions from 26 November with a cart addition at or after the product interaction.
+	measure 'Reached Cart' = CALCULATE ( [Comparable Sessions], KEEPFILTERS ( FactSession[funnel_step] >= 2 ) )
+		formatString: #,0
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions from 26 November with a checkout start at or after the cart addition.
+	measure 'Reached Checkout' = CALCULATE ( [Comparable Sessions], KEEPFILTERS ( FactSession[funnel_step] >= 3 ) )
+		formatString: #,0
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions from 26 November with a purchase at or after the checkout start.
+	measure 'Completed Funnel' = CALCULATE ( [Comparable Sessions], KEEPFILTERS ( FactSession[funnel_step] >= 4 ) )
+		formatString: #,0
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions with a product interaction divided by all sessions. view_item is missing on many pages. From 26 November.
+	measure 'Interaction Rate' = DIVIDE ( [Reached Interaction], [Comparable Sessions] )
+		formatString: 0.0%
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions that add to the cart divided by sessions with a product interaction. From 26 November.
+	measure 'Cart Rate' = DIVIDE ( [Reached Cart], [Reached Interaction] )
+		formatString: 0.0%
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions that start checkout divided by sessions that added to the cart. From 26 November.
+	measure 'Checkout Rate' = DIVIDE ( [Reached Checkout], [Reached Cart] )
+		formatString: 0.0%
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions that buy divided by sessions that started checkout. From 26 November.
+	measure 'Purchase Step Rate' = DIVIDE ( [Completed Funnel], [Reached Checkout] )
+		formatString: 0.0%
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions that complete every step in order divided by all sessions, from 26 November.
+	measure 'Ordered Funnel Conversion Rate' = DIVIDE ( [Completed Funnel], [Comparable Sessions] )
+		formatString: 0.00%
+		displayFolder: 6 Ordered funnel
+
+	/// The same rate over all dates. Too low, because the cart step was not tracked at first.
+	measure 'Ordered Funnel Rate, Full Period' = DIVIDE ( CALCULATE ( [Sessions], KEEPFILTERS ( FactSession[funnel_step] = 4 ) ), [Sessions] )
+		formatString: 0.00%
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions that reached the stage in order, from 26 November.
+	measure 'Funnel Sessions' = SWITCH ( SELECTEDVALUE ( FunnelStage[stage_order] ), 0, [Comparable Sessions], 1, [Reached Interaction], 2, [Reached Cart], 3, [Reached Checkout], 4, [Completed Funnel] )
+		formatString: #,0
+		displayFolder: 6 Ordered funnel
+
+	/// Share of the sessions at the stage before that reached this stage.
+	measure 'Stage Conversion' = SWITCH ( SELECTEDVALUE ( FunnelStage[stage_order] ), 1, [Interaction Rate], 2, [Cart Rate], 3, [Checkout Rate], 4, [Purchase Step Rate] )
+		formatString: 0.0%
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions at the stage before that have no recorded event for this stage. Includes missing tracking, so it is not the same as abandonment.
+	measure 'Not Reaching Stage' = SWITCH ( SELECTEDVALUE ( FunnelStage[stage_order] ), 1, [Comparable Sessions] - [Reached Interaction], 2, [Reached Interaction] - [Reached Cart], 3, [Reached Cart] - [Reached Checkout], 4, [Reached Checkout] - [Completed Funnel] )
+		formatString: #,0
+		displayFolder: 6 Ordered funnel
+
+	/// Share of the sessions at the stage before without a recorded event for this stage.
+	measure 'Not Reaching Stage %' = IF ( NOT ISBLANK ( [Stage Conversion] ), 1 - [Stage Conversion] )
+		formatString: 0.0%
+		displayFolder: 6 Ordered funnel
+
+	/// Purchasing sessions from 26 November that miss a step or have another order. Counted in the session conversion rate.
+	measure 'Purchases Outside the Funnel' = CALCULATE ( [Purchasing Sessions], KEEPFILTERS ( DimDate[is_cart_tracked] = TRUE () ) ) - [Completed Funnel]
+		formatString: #,0
+		displayFolder: 6 Ordered funnel
+
+	/// Sessions that opened the product page. Counted once per product.
+	measure 'Product Page Sessions' = SUM ( FactProduct[sessions_viewed] )
+		formatString: #,0
+		displayFolder: 7 Products
+
+	/// Sessions that added the product to the cart, from 26 November. Cart events that do not name the product are left out.
+	measure 'Product Cart Sessions' = CALCULATE ( SUM ( FactProduct[sessions_added] ), KEEPFILTERS ( DimDate[is_cart_tracked] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 7 Products
+
+	/// Sessions that bought the product.
+	measure 'Product Purchase Sessions' = SUM ( FactProduct[sessions_bought] )
+		formatString: #,0
+		displayFolder: 7 Products
+
+	/// Units in counted purchases.
+	measure 'Units Purchased' = SUM ( FactProduct[units] )
+		formatString: #,0
+		displayFolder: 7 Products
+
+	/// Revenue of the product lines in counted purchases. Close to recorded revenue, because amounts are rounded.
+	measure 'Product Revenue' = SUM ( FactProduct[revenue] )
+		formatString: \$#,0
+		displayFolder: 7 Products
+
+	/// Of the sessions that opened the product page, the share that bought the product in the same session.
+	measure 'View-to-Purchase Rate' = DIVIDE ( SUM ( FactProduct[sessions_viewed_and_bought] ), [Product Page Sessions] )
+		formatString: 0.00%
+		displayFolder: 7 Products
+
+	/// Of the sessions that added the product to the cart, the share that bought it in the same session. From 26 November.
+	measure 'Cart-to-Purchase Rate' = DIVIDE ( CALCULATE ( SUM ( FactProduct[sessions_added_and_bought] ), KEEPFILTERS ( DimDate[is_cart_tracked] = TRUE () ) ), [Product Cart Sessions] )
+		formatString: 0.0%
+		displayFolder: 7 Products
+
+	/// Extra purchases if the product page converted like the average product. Used for ranking, not as a forecast.
+	measure 'Purchases Below Average' =
+			VAR AverageRate = CALCULATE ( [View-to-Purchase Rate], REMOVEFILTERS ( DimProduct ) )
+			VAR Gap = [Product Page Sessions] * AverageRate - SUM ( FactProduct[sessions_viewed_and_bought] )
+			RETURN
+			    IF ( [Product Page Sessions] >= 300 && Gap > 0, Gap )
+		formatString: #,0
+		displayFolder: 7 Products
+
+	/// Extra purchases if carts with this product converted like the average cart. Used for ranking, not as a forecast.
+	measure 'Cart Purchases Below Average' =
+			VAR AverageRate = CALCULATE ( [Cart-to-Purchase Rate], REMOVEFILTERS ( DimProduct ) )
+			VAR Gap = [Product Cart Sessions] * AverageRate - CALCULATE ( SUM ( FactProduct[sessions_added_and_bought] ), KEEPFILTERS ( DimDate[is_cart_tracked] = TRUE () ) )
+			RETURN
+			    IF ( [Product Cart Sessions] >= 100 && Gap > 0, Gap )
+		formatString: #,0
+		displayFolder: 7 Products
+
+	/// Chosen improvement in percentage points. 5 points if nothing is chosen.
+	measure 'Scenario Points' = SELECTEDVALUE ( ScenarioImprovement[Improvement], 0.05 )
+		formatString: 0%
+		isHidden
+		displayFolder: 8 Scenario
+
+	/// SCENARIO, not a forecast. Extra sessions that complete the ordered funnel from 26 November to 31 January if the chosen step converted better and later steps stayed the same. Not necessarily extra sales, because some customers already buy outside the ordered funnel.
+	measure 'Scenario Extra Completions' =
+			VAR Points = [Scenario Points]
+			RETURN
+			    SWITCH ( SELECTEDVALUE ( ScenarioStep[step_order], 3 ), 2, [Reached Interaction] * MIN ( Points, 1 - [Cart Rate] ) * [Checkout Rate] * [Purchase Step Rate], 3, [Reached Cart] * MIN ( Points, 1 - [Checkout Rate] ) * [Purchase Step Rate], 4, [Reached Checkout] * MIN ( Points, 1 - [Purchase Step Rate] ) * 1 )
+		formatString: #,0
+		displayFolder: 8 Scenario
+
+	/// Average order value from 26 November.
+	measure 'Comparable Order Value' = CALCULATE ( [Average Order Value], KEEPFILTERS ( DimDate[is_cart_tracked] = TRUE () ) )
+		formatString: \$#,0.00
+		displayFolder: 8 Scenario
+
+	/// SCENARIO, not a forecast. Extra completions times the average order value. Assumes that every extra completion is a new purchasing session, that each adds one transaction, and that the average order value stays the same.
+	measure 'Scenario Potential Revenue' = [Scenario Extra Completions] * [Comparable Order Value]
+		formatString: \$#,0
+		displayFolder: 8 Scenario
+
+	/// Current conversion of the chosen step.
+	measure 'Scenario Step Rate Now' = SWITCH ( SELECTEDVALUE ( ScenarioStep[step_order], 3 ), 2, [Cart Rate], 3, [Checkout Rate], 4, [Purchase Step Rate] )
+		formatString: 0.0%
+		displayFolder: 8 Scenario
+
+	/// Conversion of the chosen step in the scenario. Never above 100%.
+	measure 'Scenario Step Rate Then' = IF ( NOT ISBLANK ( [Scenario Step Rate Now] ), MIN ( 1, [Scenario Step Rate Now] + [Scenario Points] ) )
+		formatString: 0.0%
+		displayFolder: 8 Scenario
+
+	/// Ordered funnel conversion rate in the scenario.
+	measure 'Scenario Funnel Rate' = DIVIDE ( [Completed Funnel] + [Scenario Extra Completions], [Comparable Sessions] )
+		formatString: 0.00%
+		displayFolder: 8 Scenario
+
+	/// States which scenario is shown.
+	measure 'Scenario Label' = "SCENARIO, NOT A FORECAST: """ & SELECTEDVALUE ( ScenarioStep[Step], "Cart to checkout" ) & """ improves by " & FORMAT ( [Scenario Points] * 100, "0" ) & " percentage points, 26 November to 31 January. Assumes that every extra completion is a new sale with one transaction and an unchanged average order value."
+		isHidden
+		displayFolder: 8 Scenario
+
+	/// Purchase events as received.
+	measure 'Purchase Events' = SUM ( FactPurchaseQuality[purchase_events] )
+		formatString: #,0
+		displayFolder: 9 Data quality
+
+	/// Revenue of all purchase events, repeats included.
+	measure 'Revenue Received' = SUM ( FactPurchaseQuality[revenue_sent] )
+		formatString: \$#,0
+		displayFolder: 9 Data quality
+
+	/// Revenue after removing repeated transactions.
+	measure 'Revenue Counted' = SUM ( FactPurchaseQuality[revenue_counted] )
+		formatString: \$#,0
+		displayFolder: 9 Data quality
+
+	/// Purchase events without revenue. No amount is estimated.
+	measure 'Purchases without an Amount' = SUM ( FactPurchaseQuality[without_revenue] )
+		formatString: #,0
+		displayFolder: 9 Data quality
+
+	/// Share of purchase events without revenue.
+	measure 'Purchases without an Amount %' = DIVIDE ( [Purchases without an Amount], [Purchase Events] )
+		formatString: 0.0%
+		displayFolder: 9 Data quality
+
+	/// Share of recorded revenue from purchases whose transaction ID is missing, unusable or shared by several customers.
+	measure 'Revenue without a Usable ID %' = DIVIDE ( CALCULATE ( [Revenue Counted], KEEPFILTERS ( FactPurchaseQuality[Purchase status] IN { "No usable transaction ID", "ID shared by several customers" } ) ), [Revenue Counted] )
+		formatString: 0.0%
+		displayFolder: 9 Data quality
+
+	/// Sessions that opened the page.
+	measure 'Sessions on the Page' = SUM ( StageCoverage[sessions_on_page] )
+		formatString: #,0
+		displayFolder: 9 Data quality
+
+	/// Share of the sessions on a page that also have the matching event. For the basket, a low share is normal: people open it without adding anything.
+	measure 'Tracking Coverage' = DIVIDE ( SUM ( StageCoverage[sessions_with_event] ), [Sessions on the Page] )
+		formatString: 0.0%
+		displayFolder: 9 Data quality
+
+	/// Sessions under the chosen attribution rule.
+	measure 'Attribution Sessions' = SUM ( AttributionCheck[sessions] )
+		formatString: #,0
+		displayFolder: 9 Data quality
+
+	/// Session conversion rate under the chosen attribution rule.
+	measure 'Attribution Conversion Rate' = DIVIDE ( SUM ( AttributionCheck[purchasing_sessions] ), [Attribution Sessions] )
+		formatString: 0.00%
+		displayFolder: 9 Data quality
+
+	/// Rows affected by the check.
+	measure Affected = SUM ( DataQuality[affected] )
+		formatString: #,0
+		displayFolder: 9 Data quality
+
+	/// Rows checked.
+	measure Checked = SUM ( DataQuality[total] )
+		formatString: #,0
+		displayFolder: 9 Data quality
+
+	/// Share of the checked rows that are affected.
+	measure 'Affected %' = DIVIDE ( [Affected], [Checked] )
+		formatString: 0.00%
+		displayFolder: 9 Data quality
+
+	/// Shown on every page.
+	measure 'Data Notice' = "OBFUSCATED SAMPLE DATA from Google's public GA4 demo dataset, 1 November 2020 to 31 January 2021. Not verified commercial performance of Google."
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Sessions, written out for a card.
+	measure 'Sessions (card)' =
+			VAR v = [Sessions]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Users, written out for a card.
+	measure 'Users (card)' =
+			VAR v = [Users]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Purchasing Sessions, written out for a card.
+	measure 'Purchasing Sessions (card)' =
+			VAR v = [Purchasing Sessions]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Recorded Revenue, written out for a card.
+	measure 'Recorded Revenue (card)' =
+			VAR v = [Recorded Revenue]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", "$" & FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Units Purchased, written out for a card.
+	measure 'Units Purchased (card)' =
+			VAR v = [Units Purchased]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Product Revenue, written out for a card.
+	measure 'Product Revenue (card)' =
+			VAR v = [Product Revenue]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", "$" & FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Product Page Sessions, written out for a card.
+	measure 'Product Page Sessions (card)' =
+			VAR v = [Product Page Sessions]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Comparable Sessions, written out for a card.
+	measure 'Comparable Sessions (card)' =
+			VAR v = [Comparable Sessions]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Scenario Extra Completions, written out for a card.
+	measure 'Scenario Extra Completions (card)' =
+			VAR v = [Scenario Extra Completions]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Scenario Potential Revenue, written out for a card.
+	measure 'Scenario Potential Revenue (card)' =
+			VAR v = [Scenario Potential Revenue]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", "$" & FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Completed Funnel, written out for a card.
+	measure 'Completed Funnel (card)' =
+			VAR v = [Completed Funnel]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Purchases Outside the Funnel, written out for a card.
+	measure 'Purchases Outside the Funnel (card)' =
+			VAR v = [Purchases Outside the Funnel]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	/// Purchases without an Amount, written out for a card.
+	measure 'Purchases without an Amount (card)' =
+			VAR v = [Purchases without an Amount]
+			RETURN
+			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
+		isHidden
+		displayFolder: 0 Labels
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+

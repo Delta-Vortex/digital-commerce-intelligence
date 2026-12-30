@@ -1,0 +1,30 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table DimDate
+ref table DimChannel
+ref table DimFirstChannel
+ref table DimCountry
+ref table DimProduct
+ref table FactSession
+ref table FactProduct
+ref table FactPurchaseQuality
+ref table StageCoverage
+ref table AttributionCheck
+ref table DataQuality
+ref table DimDevice
+ref table DimVisitor
+ref table FunnelStage
+ref table ScenarioStep
+ref table ScenarioImprovement
+ref table Finding
+ref table Recommendation
+ref table _Measures
+

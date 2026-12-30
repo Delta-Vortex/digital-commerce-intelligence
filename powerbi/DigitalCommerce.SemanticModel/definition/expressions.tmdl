@@ -1,0 +1,13 @@
+/// Folder with the exported tables. Change it with Transform data > Edit parameters.
+expression ExportFolder = "C:\digital-commerce-intelligence\data\export" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// Reads one exported table and sets the column types.
+expression LoadExport =
+		(FileName as text, Types as list) as table =>
+		let
+		    Source = Csv.Document(File.Contents(ExportFolder & "\" & FileName), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Headers, Types, "en-US")
+		in
+		    Typed
+

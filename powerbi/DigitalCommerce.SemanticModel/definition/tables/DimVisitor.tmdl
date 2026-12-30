@@ -1,0 +1,24 @@
+/// New: the first session of the user. Returning: any later session.
+table DimVisitor
+
+	column 'Visitor type'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Visitor type
+
+	partition DimVisitor = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        {"Visitor type"},
+				        {
+				            {"New"},
+				            {"Returning"}
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(Source, {{"Visitor type", type text}})
+				in
+				    Typed
+

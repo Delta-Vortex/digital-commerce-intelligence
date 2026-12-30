@@ -1,0 +1,40 @@
+/// Stages of the ordered funnel.
+table FunnelStage
+
+	column stage_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: stage_order
+
+	column Stage
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Stage
+		sortByColumn: stage_order
+
+	/// How far the tracking of this stage can be trusted.
+	column Tracking
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tracking
+
+	partition FunnelStage = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        {"stage_order", "Stage", "Tracking"},
+				        {
+				            {0, "Sessions", "Complete"},
+				            {1, "Product interaction (view_item)", "Missing on many pages"},
+				            {2, "Cart addition", "From 26 November, may have gaps"},
+				            {3, "Checkout start", "Complete from 26 November"},
+				            {4, "Purchase", "Complete from 26 November"}
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(Source, {{"stage_order", Int64.Type}, {"Stage", type text}, {"Tracking", type text}})
+				in
+				    Typed
+

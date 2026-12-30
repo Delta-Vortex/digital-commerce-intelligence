@@ -1,0 +1,63 @@
+/// Prioritised recommendations. Written for the whole period, not affected by filters.
+table Recommendation
+
+	column 'No.'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: No.
+
+	column Opportunity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Opportunity
+
+	column Evidence
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Evidence
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column Potential
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Potential
+
+	column Limitation
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Limitation
+
+	column 'Next action'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Next action
+
+	column KPI
+		dataType: string
+		summarizeBy: none
+		sourceColumn: KPI
+
+	partition Recommendation = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        {"No.", "Opportunity", "Evidence", "Segment", "Potential", "Limitation", "Next action", "KPI"},
+				        {
+				            {1, "Repair the measurement", "29% unknown channel, 10% of revenue without a usable ID, view_item gaps, late January amounts missing.", "All reporting", "Enables decisions. No direct revenue claimed", "The cause is in the tag setup, which is not in the data", "Audit the tags, exclude self-referrals, alert on gaps", "Tracking coverage, unknown share"},
+				            {2, "Get more carts to checkout", "64.4% of sessions at the cart stage of the ordered funnel do not reach checkout. Page counts support looking here.", "14,559 sessions that reached the cart stage in order", "+5 points: 385 completions, $26,524 potential*", "Some visitors use the cart as a wish list. One product with odd traffic inflates the carts", "Test the basket page: visible shipping cost, clear button, guest checkout", "Checkout rate"},
+				            {3, "Help started checkouts finish", "47% of sessions at the checkout stage of the ordered funnel do not purchase.", "5,179 sessions that reached checkout in order", "+5 points: 259 completions, $17,847 potential*", "The data does not say why they stop", "Record form errors and failed payments, then fix them", "Purchase step rate"},
+				            {4, "Review Google Ads targeting", "Converts at 0.36% (0.32% to 0.41%) against 1.57% for the rest.", "66,471 Google Ads sessions, 95% new visitors", "Not calculated: there is no cost data", "89% are identified by click ID only. Ads may serve awareness", "Add cost data, then compare campaigns and landing pages", "Conversion rate and cost per purchase"},
+				            {5, "Study the Dino Game Tee page", "19,607 sessions opened it. 0.25% bought it, against 2.7% for the average product.", "95% are new visitors", "Not calculated: visitors may only be curious", "Many may come for the game, not for a shirt", "Check which searches lead here, and test links to related products", "View-to-purchase rate"},
+				            {6, "Test e-mail to past visitors", "Returning visitors convert at 3.10%, new visitors at 0.68%. E-mail: 11.6% (7.87% to 16.83%).", "98,891 returning sessions, 198 from e-mail", "Not calculated: the e-mail sample is too small", "People who return or subscribe already have an interest", "Run a test with a control group that gets no e-mail", "Extra purchases against the control group"}
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(Source, {{"No.", Int64.Type}, {"Opportunity", type text}, {"Evidence", type text}, {"Segment", type text}, {"Potential", type text}, {"Limitation", type text}, {"Next action", type text}, {"KPI", type text}})
+				in
+				    Typed
+

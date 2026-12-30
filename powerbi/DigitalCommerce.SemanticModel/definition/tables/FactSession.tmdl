@@ -1,0 +1,154 @@
+/// One row per session. The numbers for session and user have no meaning outside this build.
+table FactSession
+
+	column session_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: session_id
+
+	column user_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: user_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	column first_channel_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: first_channel_key
+
+	column country_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: country_key
+
+	column device
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: device
+
+	column visitor_type
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: visitor_type
+
+	column events
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: events
+
+	column page_views
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: page_views
+
+	column product_views
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: product_views
+
+	column product_page_views
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: product_page_views
+
+	column cart_additions
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: cart_additions
+
+	column checkout_starts
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: checkout_starts
+
+	column purchase_events
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: purchase_events
+
+	column funnel_step
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: funnel_step
+
+	column purchase_path
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: purchase_path
+
+	column source_timing
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_timing
+
+	column revenue
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column valid_revenue
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: valid_revenue
+
+	column valid_transactions
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: valid_transactions
+
+	partition FactSession = m
+		mode: import
+		source =
+				let
+				    Data = LoadExport("fct_session.csv", {{"session_id", Int64.Type}, {"user_id", Int64.Type}, {"date_key", Int64.Type}, {"channel_key", Int64.Type}, {"first_channel_key", Int64.Type}, {"country_key", Int64.Type}, {"device", type text}, {"visitor_type", type text}, {"events", Int64.Type}, {"page_views", Int64.Type}, {"product_views", Int64.Type}, {"product_page_views", Int64.Type}, {"cart_additions", Int64.Type}, {"checkout_starts", Int64.Type}, {"purchase_events", Int64.Type}, {"funnel_step", Int64.Type}, {"purchase_path", type text}, {"source_timing", type text}, {"revenue", type number}, {"valid_revenue", type number}, {"valid_transactions", Int64.Type}})
+				in
+				    Data
+

@@ -1,0 +1,32 @@
+statement,bytes_processed,bytes_billed
+stg_event,0,0
+ref_product_alias,0,0
+ref_product_name,2459557285,2459959296
+int_purchase,2633918924,2634022912
+int_session,1847080474,1847590912
+int_session_product,1671258302,1671430144
+dim_product,1672641971,1673527296
+dim_date,5762064,10485760
+dim_channel,19141412,19922944
+dim_country,7329912,10485760
+dim_first_channel,4272212,10485760
+fct_session,100989665,101711872
+fct_product,61604816,61865984
+fct_purchase_quality,518855,10485760
+rpt_attribution_check,14335231,14680064
+rpt_stage_coverage,2591330732,2592079872
+rpt_data_quality,2594692762,2595225600
+stored: dim_date,3036,0
+stored: dim_channel,7205,0
+stored: dim_first_channel,118,0
+stored: dim_country,2919,0
+stored: dim_product,32619,0
+stored: fct_session,62463299,0
+stored: fct_product,10927270,0
+stored: fct_purchase_quality,21385,0
+stored: rpt_data_quality,2354,0
+stored: rpt_attribution_check,1301,0
+stored: rpt_stage_coverage,32476,0
+stored: int_session,113734693,0
+stored: int_purchase,1281436,0
+stored: int_session_product,28445574,0
