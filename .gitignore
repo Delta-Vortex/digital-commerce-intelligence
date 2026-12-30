@@ -1,0 +1,29 @@
+# Event-level extracts, logs and local settings stay on this computer
+data/
+local/
+.env
+
+# Google credentials must never be stored in the repository
+*credentials*.json
+*service_account*.json
+*adc*.json
+
+# Power BI local state and cached data
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+*.pbix
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Editor settings
+.vscode/
+
+# Transfer archives
+_transfer/
+
+# Copied Power BI results
+powerbi_export.tsv
