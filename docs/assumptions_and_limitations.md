@@ -16,9 +16,9 @@
 | Cart tracking may still have gaps after 26 November. The share of basket sessions with a cart addition fell from 64% to between 42% and 50% | Cart step | Not proof of a gap, because people open the basket without adding anything. Marked as uncertain |
 | Order confirmations without a purchase event before 20 November | Purchases in early November | Not corrected. Complete afterwards |
 | Transaction IDs missing until 11 November | Average order value | Blank until then |
-| 232 of 282 purchases without an amount from 26 January | Revenue, order size | Marked. No amount is estimated |
+| 232 of 282 purchases without an amount from 26 January | Revenue, revenue per purchasing session | Marked. No amount is estimated |
 
-Checkout start and purchase are recorded on practically every matching page from 26 November. Conclusions therefore rest on these two stages, supported by page views.
+Checkout start and purchase are recorded on practically every matching page from 26 November. Conclusions therefore rest mainly on these two stages. Page counts support where to look.
 
 ## Attribution
 
@@ -32,13 +32,31 @@ Checkout start and purchase are recorded on practically every matching page from
 
 - **The funnel is within one session.** Someone who fills the cart today and pays tomorrow is not in the ordered funnel. 179 purchasing sessions show a cart addition in an earlier session.
 - **"Not reaching a stage" is an upper limit for abandonment.** It includes missing events.
-- **Page views as a cross-check** count sessions per page, not an ordered path.
+- **Page views as a cross-check** count sessions per page, not an ordered path. They support looking at a stage, but do not give an abandonment rate within a session.
 
 ## Statistics
 
 - Intervals and tests treat sessions as independent. Several sessions of one user are not, so the real uncertainty is somewhat larger.
+- A comparison without a clear difference is not proof that the groups perform the same.
 - The report has many comparisons. Some differences will look notable by chance.
 
 ## Scenario
 
-The scenario raises one step by a chosen number of percentage points and keeps later steps and order value the same. In reality, extra visitors who are persuaded to continue may buy less often. It is an illustration of size, not a forecast.
+The scenario raises one step by a chosen number of percentage points and keeps the later steps the same. It is an illustration of size, not a forecast.
+
+The result is a number of **extra completions of the ordered funnel**. The amount in dollars rests on three assumptions:
+
+| Assumption | Why it may not hold |
+|---|---|
+| Every extra completion is a genuinely new purchasing session | Some customers already buy outside the ordered funnel, in the same session or in another one |
+| Each one adds one transaction | A purchase event may lack a usable transaction ID, and one session may hold several transactions |
+| The average order value stays the same | Persuaded customers may buy for less |
+
+What the data shows about the first assumption, from 26 November:
+
+| Sessions that stop at | Sessions | Of these with a purchase in the same session |
+|---|---:|---:|
+| Product interaction | 40,939 | 749 |
+| Cart addition | 9,380 | 8 |
+
+Overlap within the session is therefore small from cart to checkout, and larger one step earlier. Purchases in another session matter too: 623 of the 9,372 cart sessions without a purchase belong to a user who bought on a later day. Visitors who are persuaded to continue may also finish less often than those who continue today.

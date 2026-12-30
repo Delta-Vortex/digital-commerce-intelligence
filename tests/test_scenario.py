@@ -17,8 +17,8 @@ SESSIONS = pd.DataFrame({"funnel_step": STEPS, "tracked": True, "valid_transacti
 ])
 def test_extra_purchases_and_revenue(step, points, purchases):
     result = reconcile.scenario(SESSIONS, step, points)
-    assert result["Scenario Extra Purchases"] == pytest.approx(purchases)
-    assert result["Scenario Extra Revenue"] == pytest.approx(purchases * 50)
+    assert result["Scenario Extra Completions"] == pytest.approx(purchases)
+    assert result["Scenario Potential Revenue"] == pytest.approx(purchases * 50)
     assert result["Scenario Step Rate Then"] <= 1
     assert result["Scenario Funnel Rate"] == pytest.approx((20 + purchases) / 1000)
 
@@ -36,5 +36,5 @@ def test_revenue_change_is_split_completely():
     data = {"session": pd.concat([month("Nov", "2020-11-01", 100, 10, 20.0), month("Dec", "2020-12-01", 200, 10, 30.0)])}
     r = reconcile.session_measures(data, {"month": "Dec"})
     assert r["Revenue Change"] == pytest.approx(100)
-    assert r["Change from Traffic"] + r["Change from Conversion"] + r["Change from Order Size"] == pytest.approx(100)
+    assert r["Change from Traffic"] + r["Change from Conversion"] + r["Change from Revenue per Purchasing Session"] == pytest.approx(100)
     assert r["Change from Traffic"] > 0 > r["Change from Conversion"]

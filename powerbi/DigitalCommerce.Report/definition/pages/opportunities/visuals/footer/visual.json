@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "*Illustration over the 67 days from 26 November to 31 January, if later steps and order value stay the same. Nothing in the data shows that a change would reach this improvement.",
+                    "value": "*Not a forecast. 26 November to 31 January. Potential revenue assumes that every extra completion is a new sale, but some customers already buy outside the ordered funnel.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
@@ -53,7 +53,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'*Illustration over the 67 days from 26 November to 31 January, if later steps and order value stay the same. Nothing in the data shows that a change would reach this improvement.'"
+                  "Value": "'*Not a forecast. 26 November to 31 January. Potential revenue assumes that every extra completion is a new sale, but some customers already buy outside the ordered funnel.'"
                 }
               }
             }

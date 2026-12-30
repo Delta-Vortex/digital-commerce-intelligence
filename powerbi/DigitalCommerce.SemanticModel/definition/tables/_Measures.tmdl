@@ -162,8 +162,8 @@ table _Measures
 		formatString: +\$#,0;-\$#,0;\$0
 		displayFolder: 4 Change from the month before
 
-	/// Part of the revenue change that comes from revenue per purchasing session. Missing amounts also lower it.
-	measure 'Change from Order Size' =
+	/// Part of the revenue change that comes from revenue per purchasing session. Missing amounts also lower it. Not the average order value.
+	measure 'Change from Revenue per Purchasing Session' =
 			VAR EarlierRevenue = [Previous Month Revenue]
 			VAR CurrentRevenue = [Recorded Revenue]
 			RETURN
@@ -333,8 +333,8 @@ table _Measures
 		isHidden
 		displayFolder: 8 Scenario
 
-	/// SCENARIO, not a forecast. Extra purchasing sessions from 26 November to 31 January if the chosen step converted better and later steps stayed the same.
-	measure 'Scenario Extra Purchases' =
+	/// SCENARIO, not a forecast. Extra sessions that complete the ordered funnel from 26 November to 31 January if the chosen step converted better and later steps stayed the same. Not necessarily extra sales, because some customers already buy outside the ordered funnel.
+	measure 'Scenario Extra Completions' =
 			VAR Points = [Scenario Points]
 			RETURN
 			    SWITCH ( SELECTEDVALUE ( ScenarioStep[step_order], 3 ), 2, [Reached Interaction] * MIN ( Points, 1 - [Cart Rate] ) * [Checkout Rate] * [Purchase Step Rate], 3, [Reached Cart] * MIN ( Points, 1 - [Checkout Rate] ) * [Purchase Step Rate], 4, [Reached Checkout] * MIN ( Points, 1 - [Purchase Step Rate] ) * 1 )
@@ -346,8 +346,8 @@ table _Measures
 		formatString: \$#,0.00
 		displayFolder: 8 Scenario
 
-	/// SCENARIO, not a forecast. Extra purchases times the average order value.
-	measure 'Scenario Extra Revenue' = [Scenario Extra Purchases] * [Comparable Order Value]
+	/// SCENARIO, not a forecast. Extra completions times the average order value. Assumes that every extra completion is a new purchasing session, that each adds one transaction, and that the average order value stays the same.
+	measure 'Scenario Potential Revenue' = [Scenario Extra Completions] * [Comparable Order Value]
 		formatString: \$#,0
 		displayFolder: 8 Scenario
 
@@ -362,12 +362,12 @@ table _Measures
 		displayFolder: 8 Scenario
 
 	/// Ordered funnel conversion rate in the scenario.
-	measure 'Scenario Funnel Rate' = DIVIDE ( [Completed Funnel] + [Scenario Extra Purchases], [Comparable Sessions] )
+	measure 'Scenario Funnel Rate' = DIVIDE ( [Completed Funnel] + [Scenario Extra Completions], [Comparable Sessions] )
 		formatString: 0.00%
 		displayFolder: 8 Scenario
 
 	/// States which scenario is shown.
-	measure 'Scenario Label' = "SCENARIO, NOT A FORECAST: """ & SELECTEDVALUE ( ScenarioStep[Step], "Cart to checkout" ) & """ improves by " & FORMAT ( [Scenario Points] * 100, "0" ) & " percentage points. Later steps and order value stay the same. 26 November to 31 January."
+	measure 'Scenario Label' = "SCENARIO, NOT A FORECAST: """ & SELECTEDVALUE ( ScenarioStep[Step], "Cart to checkout" ) & """ improves by " & FORMAT ( [Scenario Points] * 100, "0" ) & " percentage points, 26 November to 31 January. Assumes that every extra completion is a new sale with one transaction and an unchanged average order value."
 		isHidden
 		displayFolder: 8 Scenario
 
@@ -505,17 +505,17 @@ table _Measures
 		isHidden
 		displayFolder: 0 Labels
 
-	/// Scenario Extra Purchases, written out for a card.
-	measure 'Scenario Extra Purchases (card)' =
-			VAR v = [Scenario Extra Purchases]
+	/// Scenario Extra Completions, written out for a card.
+	measure 'Scenario Extra Completions (card)' =
+			VAR v = [Scenario Extra Completions]
 			RETURN
 			    IF ( ISBLANK ( v ), "No data", FORMAT ( v, "#,0", "en-GB" ) )
 		isHidden
 		displayFolder: 0 Labels
 
-	/// Scenario Extra Revenue, written out for a card.
-	measure 'Scenario Extra Revenue (card)' =
-			VAR v = [Scenario Extra Revenue]
+	/// Scenario Potential Revenue, written out for a card.
+	measure 'Scenario Potential Revenue (card)' =
+			VAR v = [Scenario Potential Revenue]
 			RETURN
 			    IF ( ISBLANK ( v ), "No data", "$" & FORMAT ( v, "#,0", "en-GB" ) )
 		isHidden

@@ -42,12 +42,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Scenario Extra Revenue"
+                  "Property": "Scenario Potential Revenue"
                 }
               },
-              "queryRef": "_Measures.Scenario Extra Revenue",
-              "nativeQueryRef": "Scenario Extra Revenue",
-              "displayName": "Extra revenue"
+              "queryRef": "_Measures.Scenario Potential Revenue",
+              "nativeQueryRef": "Scenario Potential Revenue",
+              "displayName": "Potential revenue"
             }
           ]
         }
@@ -196,7 +196,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Scenario Extra Revenue"
+            "metadata": "_Measures.Scenario Potential Revenue"
           }
         }
       ]
@@ -215,7 +215,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra revenue by step for the chosen improvement (USD)*'"
+                  "Value": "'Potential revenue if all are new sales (USD)*'"
                 }
               }
             }
@@ -228,7 +228,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra revenue by step for the chosen improvement (USD)*'"
+                  "Value": "'Potential revenue if all are new sales (USD)*'"
                 }
               }
             }

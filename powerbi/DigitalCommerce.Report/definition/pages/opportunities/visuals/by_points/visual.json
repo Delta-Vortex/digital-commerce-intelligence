@@ -42,12 +42,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Scenario Extra Purchases"
+                  "Property": "Scenario Extra Completions"
                 }
               },
-              "queryRef": "_Measures.Scenario Extra Purchases",
-              "nativeQueryRef": "Scenario Extra Purchases",
-              "displayName": "Extra purchases"
+              "queryRef": "_Measures.Scenario Extra Completions",
+              "nativeQueryRef": "Scenario Extra Completions",
+              "displayName": "Extra completions"
             }
           ]
         }
@@ -203,7 +203,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Scenario Extra Purchases"
+            "metadata": "_Measures.Scenario Extra Completions"
           }
         }
       ]
@@ -222,7 +222,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra purchases by size of the improvement (percentage points)*'"
+                  "Value": "'Extra funnel completions by size of the improvement (percentage points)*'"
                 }
               }
             }
@@ -235,7 +235,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra purchases by size of the improvement (percentage points)*'"
+                  "Value": "'Extra funnel completions by size of the improvement (percentage points)*'"
                 }
               }
             }

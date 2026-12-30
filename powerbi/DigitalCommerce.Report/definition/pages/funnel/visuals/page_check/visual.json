@@ -261,7 +261,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Page views do not depend on the shop events, so they are a second way to see where visitors stop. Affected by the month filter only.'"
+                  "Value": "'Page views do not depend on the shop events, so they support looking at this stage. They count sessions per page and do not show how many sessions left the cart. Affected by the month filter only.'"
                 }
               }
             }

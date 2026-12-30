@@ -319,7 +319,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'The differences between devices fit with chance.'"
+                  "Value": "'There is insufficient evidence of a meaningful difference between devices. That does not prove that they perform the same.'"
                 }
               }
             }

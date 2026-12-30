@@ -36,7 +36,7 @@ The validation and the texts in the report belong to the full period, so run the
 .venv\Scripts\python scripts\open_report.py
 ```
 
-This makes a copy in `local/powerbi` that points to `data/export` on your computer, and opens it. Choose **Refresh now**.
+This makes a copy in `local/powerbi` that points to `data/export` on your computer, and opens it. Choose **Refresh now**. If the first refresh stops with "A cyclic reference was encountered", close the message and refresh again.
 
 You can also open `powerbi\DigitalCommerce.pbip` directly and set the folder under **Transform data > Edit parameters > ExportFolder**. Do not commit that change: it holds a folder name from your computer.
 

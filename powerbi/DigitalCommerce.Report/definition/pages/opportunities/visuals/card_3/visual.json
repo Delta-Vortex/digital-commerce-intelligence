@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Scenario Extra Purchases (card)"
+                  "Property": "Scenario Extra Completions (card)"
                 }
               },
-              "queryRef": "_Measures.Scenario Extra Purchases (card)",
-              "nativeQueryRef": "Scenario Extra Purchases (card)"
+              "queryRef": "_Measures.Scenario Extra Completions (card)",
+              "nativeQueryRef": "Scenario Extra Completions (card)"
             }
           ]
         }
@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra purchases*'"
+                  "Value": "'Extra completions*'"
                 }
               }
             },
@@ -102,7 +102,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra purchases*'"
+                  "Value": "'Extra completions*'"
                 }
               }
             }
@@ -135,7 +135,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Scenario, not a forecast.'"
+                  "Value": "'Extra sessions that complete the ordered funnel. Not necessarily extra sales. Scenario, not a forecast.'"
                 }
               }
             }

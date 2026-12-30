@@ -12,10 +12,10 @@ Management wants to know why visitors do not become customers: which channels br
 
 ## What the data shows
 
-- **The clearest loss is between cart and checkout.** 64% of sessions that add to the cart have no later checkout start. Page views agree: 62% fewer sessions open the checkout page than the basket page.
+- **The clearest loss is between cart and checkout.** In the ordered funnel from 26 November, 64.4% of sessions that reach the cart stage do not reach checkout. Page counts support looking at this stage, but do not measure abandonment within a session.
 - **Returning visitors carry the revenue.** They make 27% of sessions and 67% of revenue.
 - **Google Ads brings many visitors and few buyers.** 18% of sessions, 5% of purchasing sessions. Costs are not in the data, so nothing is said about profitability.
-- **Device and region make no meaningful difference.** The variation fits with chance, so there is no recommendation about it.
+- **There is insufficient evidence of a meaningful difference between devices or regions.** That does not prove that they perform the same. There is no recommendation about them.
 - **Tracking needs repair first.** 29% of sessions have an unknown channel, and most purchases from 26 January arrive without an amount.
 
 More in the [executive summary and recommendations](docs/findings.md).

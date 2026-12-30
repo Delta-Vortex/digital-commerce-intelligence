@@ -17,7 +17,7 @@
 | Average order value | Revenue of valid transactions ÷ valid transactions | Transaction | Purchases without a usable ID are left out of both. Blank before 11 November |
 | Revenue per session | Recorded revenue ÷ sessions | Session | |
 | Revenue per user | Recorded revenue ÷ users | User | |
-| Revenue change by cause | Change against the month before, split into traffic, conversion and revenue per purchasing session (logarithmic mean method). The parts add up exactly | Month | Blank for the first month |
+| Revenue change by cause | Change against the month before, split into traffic, conversion and revenue per purchasing session (logarithmic mean method). The parts add up exactly. Revenue per purchasing session is recorded revenue ÷ purchasing sessions, not the average order value | Month | Blank for the first month |
 | **Acquisition** | | | |
 | Sessions, conversion and revenue by channel | The KPIs above by session channel or first-user channel | Session, user | Sessions without a source are Unknown |
 | **Engagement** | | | |
@@ -29,6 +29,9 @@
 | Stage conversion | Sessions at a stage ÷ sessions at the stage before, in order | Session | From 26 November only |
 | Not reaching the stage | Sessions at the stage before without a recorded event for this stage. An upper limit for abandonment | Session | Includes missing tracking |
 | Ordered funnel conversion rate | Sessions that complete every stage in order ÷ sessions | Session | From 26 November. The full-period rate is shown apart |
+| **Scenario (not a forecast)** | | | |
+| Extra completions | Extra sessions that complete the ordered funnel if one step improves and later steps stay the same | Session | From 26 November only. Not necessarily extra sales |
+| Potential revenue | Extra completions × average order value from 26 November. Assumes that every completion is a new purchasing session, that each adds one transaction, and that the average order value stays the same | Session | From 26 November only |
 | **Products** | | | |
 | Units purchased, product revenue | Product lines of counted purchases | Product line | Lines without a name are "Unknown product" |
 | View-to-purchase rate | Sessions that opened the page and bought the product ÷ sessions that opened the page | Session and product | Blank without page views |

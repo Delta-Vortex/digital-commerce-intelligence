@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Scenario Extra Revenue (card)"
+                  "Property": "Scenario Potential Revenue (card)"
                 }
               },
-              "queryRef": "_Measures.Scenario Extra Revenue (card)",
-              "nativeQueryRef": "Scenario Extra Revenue (card)"
+              "queryRef": "_Measures.Scenario Potential Revenue (card)",
+              "nativeQueryRef": "Scenario Potential Revenue (card)"
             }
           ]
         }
@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra revenue*'"
+                  "Value": "'Potential revenue*'"
                 }
               }
             },
@@ -102,7 +102,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra revenue*'"
+                  "Value": "'Potential revenue*'"
                 }
               }
             }
@@ -135,7 +135,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Extra purchases times the average order value from 26 November. Scenario, not a forecast.'"
+                  "Value": "'Extra completions times the average order value from 26 November. Assumes that every completion is a new purchasing session, that each adds one transaction, and that the average order value stays the same. Scenario, not a forecast.'"
                 }
               }
             }

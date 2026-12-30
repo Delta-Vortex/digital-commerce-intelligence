@@ -70,7 +70,7 @@ def scenario(rows, step, points):
     extra = reached[step - 1] * min(points, 1 - (rates[step] or 0))
     for later in range(step + 1, 5):
         extra *= rates[later] or 0
-    return {"Scenario Extra Purchases": extra, "Scenario Extra Revenue": extra * (value or 0), "Comparable Order Value": value, "Scenario Step Rate Now": rates[step],
+    return {"Scenario Extra Completions": extra, "Scenario Potential Revenue": extra * (value or 0), "Comparable Order Value": value, "Scenario Step Rate Now": rates[step],
             "Scenario Step Rate Then": None if rates[step] is None else min(1, rates[step] + points),
             "Scenario Funnel Rate": ratio(reached[4] + extra, reached[0])}
 
@@ -124,7 +124,7 @@ def session_measures(data, filters):
             weight = (revenue - earlier) / math.log(revenue / earlier)
             out["Change from Traffic"] = weight * math.log(n / len(before))
             out["Change from Conversion"] = weight * math.log((buying / n) / (earlier_buying / len(before)))
-            out["Change from Order Size"] = weight * math.log((revenue / buying) / (earlier / earlier_buying))
+            out["Change from Revenue per Purchasing Session"] = weight * math.log((revenue / buying) / (earlier / earlier_buying))
     return out
 
 
@@ -199,7 +199,7 @@ def expected(data):
     for step, label in STEPS.items():
         for points in range(1, 11):
             values = scenario(s, step, points / 100)
-            add("Scenario", (label, f"{points / 100:.2f}"), {k: values[k] for k in ("Scenario Extra Purchases", "Scenario Extra Revenue", "Scenario Step Rate Then", "Scenario Funnel Rate")})
+            add("Scenario", (label, f"{points / 100:.2f}"), {k: values[k] for k in ("Scenario Extra Completions", "Scenario Potential Revenue", "Scenario Step Rate Then", "Scenario Funnel Rate")})
     for keys, rows in data["coverage"].groupby(["stage", "week"]):
         pages = int(rows.sessions_on_page.sum())
         add("Coverage", keys, {"Sessions on the Page": pages, "Tracking Coverage": ratio(int(rows.sessions_with_event.sum()), pages)})

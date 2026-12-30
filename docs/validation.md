@@ -31,9 +31,9 @@ All six pages were opened in Power BI Desktop without errors in a visual. Six ca
 
 | # | Case | Result |
 |---|---|---|
-| 1 | No filter, default scenario | 385 extra purchases, $26,524 |
-| 2 | Checkout to purchase, 10 points | 518 extra purchases, $35,694, funnel rate 1.20% |
-| 3 | The same, Google Ads only | 27 extra purchases, $1,884, funnel rate 0.32% |
+| 1 | No filter, default scenario | 385 extra completions, $26,524 |
+| 2 | Checkout to purchase, 10 points | 518 extra completions, $35,694, funnel rate 1.20% |
+| 3 | The same, Google Ads only | 27 extra completions, $1,884, funnel rate 0.32% |
 | 4 | Google Ads on the funnel and product pages | 61,777 sessions, 174 completed funnels, product revenue $16,808. The filter carries over between pages |
 | 5 | December, returning visitors | 35,396 sessions, 3.87% conversion, $112,377, order value $71.58 |
 | 6 | November, returning visitors | Funnel uses only 5,655 sessions from 26 November. Rate 3.29%, against 0.69% over all dates |
@@ -42,11 +42,11 @@ All six pages were opened in Power BI Desktop without errors in a visual. Six ca
 
 | Question | p-value | Conclusion |
 |---|---:|---|
-| Session conversion by device | 0.14 | No meaningful difference |
-| Session conversion by continent | 0.68 | No meaningful difference |
-| Ordered funnel by device | 0.29 | No meaningful difference |
+| Session conversion by device | 0.14 | Insufficient evidence of a meaningful difference |
+| Session conversion by continent | 0.68 | Insufficient evidence of a meaningful difference |
+| Ordered funnel by device | 0.29 | Insufficient evidence of a meaningful difference |
 
-Similar rates do not prove that these fields were scrambled. They only show that nothing can be concluded from them here.
+A high p-value does not prove that the groups perform the same. Similar rates also do not prove that these fields were scrambled.
 
 ## 5. Automated tests
 
@@ -71,5 +71,8 @@ To check that the tests can fail, eight errors were planted in the SQL, one at a
 | The category page "Lifestyle" counted as a product | Left out, with a test |
 | Any source during the visit decided the channel | Landing page only |
 | A variable had the name of a DAX function, so one table showed an error | Renamed |
-| The first refresh in Power BI could stop at the text tables | The tables are built in another way. The first refresh now works |
 | The product rankings listed products below their own threshold | Filtered |
+
+## Known issue
+
+The first refresh after opening the report sometimes stops with "A cyclic reference was encountered during evaluation". The table named in the message changes, and a second refresh works. Users of Power BI Desktop report the same behaviour with simple reports that have no such reference. An earlier change to the text tables did not prevent it. The figures are not affected.
